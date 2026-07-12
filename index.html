@@ -1,1035 +1,719 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="h-full bg-slate-50">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BuildTrack AI - Dashboard de Construção</title>
-    <!-- Tailwind CSS para Estilização de Alto Nível -->
+    <title>Quiz do Quórum de Élderes - Ala Setubal - Erros de Pensamento</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js para Gráficos Interativos Premium -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- SheetJS (XLSX) para Leitura de Planilhas Excel Diretamente no Navegador -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <!-- Fontes do Google (Inter) para Máxima Legibilidade -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        lds: {
+                            blue: '#1a365d',
+                            blueLight: '#2b4c7e',
+                            gold: '#d4af37',
+                            goldLight: '#f3e5ab',
+                            accent: '#c53030'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+        /* Smooth custom transitions */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        /* Custom scrollbar para visual premium */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        
-        /* Otimizações Especiais para Impressão limpa em PDF */
-        @media print {
-            .no-print {
-                display: none !important;
-            }
-            .print-area {
-                width: 100% !important;
-                max-width: 100% !important;
-                box-shadow: none !important;
-                border: none !important;
-                background: white !important;
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            .page-break {
-                page-break-before: always;
-            }
-            body {
-                background: white !important;
-                color: black !important;
-            }
-        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="h-full flex flex-col font-sans text-slate-800 antialiased overflow-x-hidden">
 
-    <!-- Topbar Executive Banner -->
-    <header class="bg-slate-900 text-white shadow-md border-b border-slate-800 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3">
-                <div class="p-2.5 bg-blue-600 rounded-xl text-white shadow-lg shadow-blue-500/20">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+    <!-- App Bar / Header -->
+    <header class="bg-lds-blue text-white shadow-md sticky top-0 z-30 px-4 py-3 sm:px-6">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-white/10 rounded-lg">
+                    <svg class="w-6 h-6 text-lds-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-xl font-bold tracking-tight">BuildTrack <span class="text-blue-500">AI</span></h1>
-                    <p class="text-xs text-slate-400">Plataforma Avançada de Gestão de Obras & Auditoria de Caixa</p>
+                    <h1 class="font-bold text-sm sm:text-base leading-tight tracking-wide">QUÓRUM DE ÉLDERES</h1>
+                    <p class="text-[10px] sm:text-xs text-slate-300">Treinamento Interativo de Liderança</p>
                 </div>
             </div>
-            
-            <!-- Quick Globals Indicator -->
-            <div class="flex items-center gap-6 text-sm text-slate-300">
-                <div class="hidden md:block">
-                    <span class="text-xs text-slate-500 block uppercase font-semibold">Total Portfólio</span>
-                    <span class="font-bold text-white text-base" id="topbar-total-budget">$1.89M</span>
-                </div>
-                <div class="h-8 w-[1px] bg-slate-800 hidden md:block"></div>
-                <div>
-                    <span class="text-xs text-slate-500 block uppercase font-semibold">Média de Conclusão</span>
-                    <span class="font-bold text-emerald-400 text-base" id="topbar-avg-completion">41.61%</span>
-                </div>
+            <div class="flex items-center space-x-2">
+                <!-- Cheat Sheet Toggle Button -->
+                <button onclick="toggleCheatSheet()" class="bg-lds-gold/20 hover:bg-lds-gold/30 border border-lds-gold/40 text-lds-gold px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1 transition duration-200 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">Guia de Erros</span>
+                    <span class="sm:hidden">Guia</span>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Content Container -->
-    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6 print-area">
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-5xl w-full mx-auto p-3 sm:p-6 flex flex-col justify-between">
         
-        <!-- SIDEBAR CONTROLS (Hides on print) -->
-        <section class="w-full lg:w-80 flex flex-col gap-6 no-print shrink-0">
-            
-            <!-- Navigation Card -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-                <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Painel de Navegação</h3>
-                <nav class="space-y-1">
-                    <button onclick="switchTab('overview')" id="nav-overview" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl transition bg-blue-50 text-blue-700">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6z"></path>
-                        </svg>
-                        <span>Visão Geral</span>
-                    </button>
-                    <button onclick="switchTab('details')" id="nav-details" class="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl transition text-slate-600 hover:bg-slate-50">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-                        </svg>
-                        <span>Análise por Casa</span>
-                    </button>
-                </nav>
-            </div>
+        <!-- SCREEN 1: Home / Welcome Screen -->
+        <div id="screen-home" class="fade-in flex-grow flex flex-col justify-center items-center py-6 sm:py-12">
+            <div class="text-center max-w-2xl px-4">
+                <span class="bg-lds-gold/10 text-lds-gold border border-lds-gold/30 text-xs px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider">Treinamento e Prática</span>
+                <h2 class="font-serif text-3xl sm:text-4.5xl text-lds-blue font-bold mt-4 leading-tight">Portadores do Sacerdócio Vencendo Erros de Pensamento</h2>
+                <p class="text-slate-600 mt-4 text-sm sm:text-base leading-relaxed">
+                    Identifique como armadilhas e distorções de pensamento limitam nossa capacidade de agir. Alinhe sua mente com o chamado do Élder Gérald Caussé: <span class="italic font-semibold text-lds-blue">"Ame a todos, ame a cada um"</span>.
+                </p>
 
-            <!-- Upload Excel Card -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-                <div class="flex items-center gap-2.5 mb-3">
-                    <div class="p-1.5 bg-emerald-100 rounded-lg text-emerald-700">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                        </svg>
-                    </div>
-                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Novo Budget Excel</h3>
+                <!-- Quote Box -->
+                <div class="bg-amber-50 border-l-4 border-lds-gold p-4 rounded-r-lg my-6 text-left shadow-sm">
+                    <p class="text-sm italic text-slate-700 leading-relaxed">
+                        "O puro amor de Cristo cresce e se multiplica à medida que é compartilhado... ele é pessoal o suficiente para perceber uma única pessoa com necessidades, circunstâncias e história de vida únicas."
+                    </p>
+                    <span class="block mt-2 text-xs font-bold text-lds-blue text-right">— Élder Gérald Caussé, Conferência Geral</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-4">Adicione ou atualize propriedades arrastando arquivos como <span class="font-semibold text-slate-600">1462 dufferin Budget...</span></p>
-                
-                <div id="drop-zone" class="border-2 border-dashed border-slate-200 hover:border-emerald-500 rounded-xl p-4 text-center cursor-pointer transition bg-slate-50/50">
-                    <svg class="w-8 h-8 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+
+                <!-- Instructions Card -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm text-left mb-8">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center mb-2">
+                        <svg class="w-5 h-5 text-lds-blue mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Como funciona a atividade em grupo:
+                    </h3>
+                    <ul class="text-xs text-slate-600 space-y-2 list-disc pl-5">
+                        <li>Dividam o quórum em pequenos grupos.</li>
+                        <li>Analisem juntos cada um dos casos do dia a dia apresentados.</li>
+                        <li>Usem o <strong>"Guia de Erros"</strong> no topo da tela para pesquisar a resposta certa.</li>
+                        <li>Debatam como aplicar o discurso para corrigir a atitude e abençoar vidas.</li>
+                    </ul>
+                </div>
+
+                <button onclick="startQuiz()" class="w-full sm:w-auto bg-lds-blue hover:bg-lds-blueLight text-white font-bold px-8 py-3.5 rounded-xl shadow-lg transition duration-200 transform hover:-translate-y-0.5 flex items-center justify-center space-x-2 mx-auto">
+                    <span>Iniciar Desafios Práticos</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path>
                     </svg>
-                    <span class="text-xs font-semibold text-slate-600 block">Arraste a planilha aqui</span>
-                    <span class="text-[10px] text-slate-400">ou clique para procurar</span>
-                    <input type="file" id="excel-file-input" class="hidden" accept=".xlsx, .xls">
-                </div>
+                </button>
             </div>
+        </div>
 
-            <!-- Quick Selection List -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-                <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">Minhas Casas (7)</h3>
-                <div class="space-y-2 max-h-64 overflow-y-auto pr-1" id="sidebar-house-list">
-                    <!-- Loaded dynamically in JavaScript -->
-                </div>
-            </div>
+        <!-- SCREEN 2: Active Quiz / Challenge Screen -->
+        <div id="screen-quiz" class="hidden fade-in flex-grow flex flex-col justify-between">
             
-        </section>
-
-        <!-- MAIN DASHBOARD SCREENS -->
-        <section class="flex-grow flex flex-col gap-6 w-full">
-            
-            <!-- VIEW 1: OVERVIEW SCREEN -->
-            <div id="tab-overview" class="flex flex-col gap-6">
-                
-                <!-- Financial Cards Summary -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Orçamento Geral (Budgets)</span>
-                        <span class="text-2xl font-extrabold text-slate-900" id="card-total-budgeted">$1,894,660.00</span>
-                        <div class="mt-2 text-xs text-slate-500 flex items-center gap-1">
-                            <span class="text-emerald-500 font-bold">&#8593; 7 Propriedades</span> em desenvolvimento
-                        </div>
+            <!-- Quiz Progress and Navigation -->
+            <div class="mb-4 sm:mb-6 bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span id="case-badge" class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Caso 1 de 10</span>
+                        <h3 id="case-theme" class="font-bold text-base sm:text-lg text-lds-blue mt-1">Ministração</h3>
                     </div>
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Liberado pelo Banco</span>
-                        <span class="text-2xl font-extrabold text-blue-600" id="card-total-authorized">$786,651.88</span>
-                        <div class="mt-2 text-xs text-slate-500">
-                            Equivale a <span class="font-semibold text-blue-600" id="card-progress-percentage">41.52%</span> do total orçado
-                        </div>
-                    </div>
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Falta Banco Desembolsar</span>
-                        <span class="text-2xl font-extrabold text-amber-500" id="card-total-available">$1,108,008.12</span>
-                        <div class="mt-2 text-xs text-slate-500">
-                            Saldo restante em andamento
-                        </div>
-                    </div>
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Média de Conclusão Física</span>
-                        <span class="text-2xl font-extrabold text-emerald-500" id="card-avg-completion">41.61%</span>
-                        <div class="mt-2 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                            <div class="bg-emerald-500 h-full rounded-full transition-all" style="width: 41.61%"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CASHFLOW AUDITOR SECTION -->
-                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-                        <div>
-                            <h2 class="text-lg font-bold text-slate-900">Auditoria de Caixa e Exposição do Investidor</h2>
-                            <p class="text-xs text-slate-500">Como o capital investido se comporta comparado às vistorias e liberações do banco</p>
-                        </div>
-                        <div class="bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100 text-[11px] font-semibold text-slate-600">
-                            Última atualização: Junho 2026
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                        <div class="lg:col-span-5 space-y-4">
-                            
-                            <!-- Box: Exposição -->
-                            <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-100">
-                                <span class="text-[10px] uppercase font-bold tracking-wider text-amber-800 block">Sua Exposição Líquida Atual</span>
-                                <span class="text-3xl font-extrabold text-amber-600 tracking-tight block mt-1">$613,314.00</span>
-                                <p class="text-xs text-amber-700/80 mt-2 leading-relaxed">
-                                    Este é o seu capital próprio atualmente investido diretamente nas obras que ainda não retornou para a sua conta por meio de reembolsos bancários.
-                                </p>
-                            </div>
-
-                            <!-- Box: Trâmite -->
-                            <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-100">
-                                <span class="text-[10px] uppercase font-bold tracking-wider text-blue-800 block">Diferença em Trâmite / Retenção</span>
-                                <span class="text-2xl font-extrabold text-blue-700 tracking-tight block mt-1">$172,015.88</span>
-                                <p class="text-xs text-blue-700/80 mt-1.5 leading-relaxed">
-                                    O banco já aprovou <strong>$786,651.88</strong> nas planilhas de vistoria, mas você só recebeu <strong>$614,636.00</strong> em conta. Este saldo representa vistorias recém-aprovadas ou retenções de garantia (holdbacks) do banco.
-                                </p>
-                            </div>
-
-                        </div>
-
-                        <!-- Gráfico de Auditoria -->
-                        <div class="lg:col-span-7 h-72">
-                            <canvas id="cashflow-chart"></canvas>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PROPRIEDADES LIST (Visão Geral) -->
-                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-                    <div class="p-6 border-b border-slate-100">
-                        <h2 class="text-lg font-bold text-slate-900">Painel Comparativo das Casas</h2>
-                        <p class="text-xs text-slate-500">Acompanhamento e ranking de progresso de cada endereço ativo</p>
-                    </div>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50 text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                                    <th class="py-3.5 px-6">Endereço da Casa</th>
-                                    <th class="py-3.5 px-6">Orçamento Fixo (Budget)</th>
-                                    <th class="py-3.5 px-6">Desembolso Banco (Pago)</th>
-                                    <th class="py-3.5 px-6">Falta Banco Desembolsar</th>
-                                    <th class="py-3.5 px-6">Progresso Físico</th>
-                                    <th class="py-3.5 px-6 text-right">Ação</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm text-slate-700" id="overview-properties-table">
-                                <!-- Loaded dynamically via JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- VIEW 2: DETAILS SCREEN -->
-            <div id="tab-details" class="hidden flex flex-col gap-6">
-                
-                <!-- Property Selector and Export Row -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 no-print">
-                    <div class="flex items-center gap-3 w-full sm:w-auto">
-                        <label for="house-select" class="text-sm font-bold text-slate-500 shrink-0">Visualizar Casa:</label>
-                        <select id="house-select" onchange="onHouseChange()" class="w-full sm:w-64 bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold py-2 px-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <!-- Populated dynamically -->
+                    <!-- Quick Dropdown Case Selector -->
+                    <div class="flex items-center space-x-2">
+                        <label for="case-select" class="text-xs font-semibold text-slate-500 whitespace-nowrap">Ir para:</label>
+                        <select id="case-select" onchange="jumpToCase(this.value)" class="bg-slate-50 border border-slate-300 rounded-lg text-xs px-2 py-1.5 text-slate-700 font-medium focus:outline-none focus:ring-1 focus:ring-lds-blue">
+                            <!-- Populated by JS -->
                         </select>
                     </div>
-                    
-                    <button onclick="window.print()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-blue-500/10 transition">
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
+                    <div id="progress-fill" class="bg-lds-gold h-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Main Question & Options Panel -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-grow mb-4">
+                
+                <!-- Left: Question & Scenario Card -->
+                <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center space-x-2 text-slate-400 mb-3">
+                            <svg class="w-5 h-5 text-lds-gold" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Cenário Prático do Dia a Dia</span>
+                        </div>
+                        <p id="scenario-text" class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            Augusto é encarregado de ministrar a uma família que não frequenta as reuniões há anos. O trabalho consome muito de seu tempo e ele pensa: "Como eu não vou conseguir visitá-los toda semana com calma devido à minha rotina, não vale a pena nem fazer contato, pois eles com certeza vão me rejeitar". Ele desiste da ministração.
+                        </p>
+                    </div>
+
+                    <!-- Helpful tip to encourage search -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <span class="flex items-center">
+                            💡 Dica: Consulte o "Guia de Erros" acima!
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Right: Options Panel -->
+                <div class="lg:col-span-5 flex flex-col justify-between">
+                    <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex-grow">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Qual é o erro de pensamento?</h4>
+                        <div id="options-container" class="space-y-2.5">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Feedback Overlay / Bottom Sheet (Hidden initially) -->
+            <div id="feedback-panel" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 sm:p-5 mb-4 shadow-md transition-all duration-300">
+                <div class="flex items-start space-x-3">
+                    <div id="feedback-icon" class="p-1.5 bg-emerald-500 text-white rounded-full flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 id="feedback-title" class="font-bold text-sm sm:text-base text-emerald-900">Correto! Excelente identificação.</h4>
+                        <p id="feedback-rationale" class="text-xs sm:text-sm text-emerald-800 mt-1 leading-relaxed">
+                            Ele enxerga a situação em categorias estritas de sucesso perfeito ou fracasso total.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Discourse Application Integration -->
+                <div class="bg-white border border-emerald-100 rounded-lg p-3 sm:p-4 mt-3 shadow-sm">
+                    <div class="flex items-center space-x-2 text-lds-blue mb-1">
+                        <span class="text-xs font-bold uppercase tracking-wider text-lds-blue">A Aplicação do Discurso (Élder Caussé)</span>
+                    </div>
+                    <p id="feedback-healing" class="text-xs sm:text-sm text-slate-700 leading-relaxed italic">
+                        "O Salvador ministrava a uma alma de cada vez. Desqualificar o serviço por falta de tempo perfeito ignora o poder de pequenos atos de amor constantes."
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Controls bar -->
+            <div class="flex items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                <button id="btn-prev" onclick="navigateQuestion(-1)" class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 border border-slate-200 rounded-lg transition">
+                    Anterior
+                </button>
+                <div class="text-xs font-bold text-slate-400">
+                    <span id="score-counter">Acertos: 0 / 10</span>
+                </div>
+                <button id="btn-action" onclick="checkAnswer()" class="px-6 py-2.5 text-xs sm:text-sm font-bold bg-lds-blue hover:bg-lds-blueLight text-white rounded-lg shadow transition">
+                    Verificar Resposta
+                </button>
+            </div>
+
+        </div>
+
+        <!-- SCREEN 3: Results / Final Screen -->
+        <div id="screen-results" class="hidden fade-in flex-grow flex flex-col justify-center items-center py-6 sm:py-12 text-center">
+            <div class="max-w-md px-4">
+                <div class="w-20 h-20 bg-lds-gold/10 text-lds-gold border-2 border-lds-gold rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+                <span class="bg-lds-blue/10 text-lds-blue text-xs font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider">Desafio Concluído!</span>
+                <h2 class="font-serif text-2xl sm:text-3xl text-lds-blue font-bold mt-4">Treinamento Concluído</h2>
+                <p id="results-text" class="text-slate-600 mt-2 text-sm">
+                    Excelente trabalho! O quórum debateu e completou a análise dos 10 casos prácticos.
+                </p>
+
+                <!-- Final Message Card -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 my-6 text-left shadow-inner">
+                    <h4 class="font-bold text-sm text-lds-blue mb-1">E agora? Como portadores do sacerdócio:</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Ao voltarmos para nossas casas, casamentos, filhos e ministração, fiquemos atentos para não permitir que o medo, a catastrofização ou a cobrança rígida ("deveria") nos paralisem. Que possamos ver a todos com caridade e agir com amor por "cada um", um de cada vez.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="restartQuiz()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-lg text-sm transition">
+                        Reiniciar Quiz
+                    </button>
+                    <button onclick="window.print()" class="w-full sm:w-auto bg-lds-blue hover:bg-lds-blueLight text-white font-bold px-6 py-3 rounded-lg text-sm shadow transition flex items-center justify-center space-x-1">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                         </svg>
-                        <span>Imprimir Análise de Caixa</span>
+                        <span>Imprimir Guia</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- SLIDE-OVER CHEAT SHEET / GUIA DE ERROS MODAL (Right Side Drawer) -->
+    <div id="cheat-sheet" class="fixed inset-y-0 right-0 max-w-full flex pl-10 z-50 transform translate-x-full transition-transform duration-300 ease-in-out">
+        <div class="w-screen max-w-md">
+            <div class="h-full flex flex-col bg-white shadow-2xl overflow-y-scroll custom-scrollbar">
+                
+                <!-- Drawer Header -->
+                <div class="bg-lds-blue p-5 text-white flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-base">Guia de Erros de Pensamento</h3>
+                        <p class="text-[10px] text-slate-300">Recursos de apoio para análise nos grupos</p>
+                    </div>
+                    <button onclick="toggleCheatSheet()" class="p-1 rounded-lg hover:bg-white/10 transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
                     </button>
                 </div>
 
-                <!-- Print Header (Hidden on screen, shown in print) -->
-                <div class="hidden print:block border-b-2 border-slate-950 pb-4 mb-4">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <h1 class="text-2xl font-black text-slate-900">BuildTrack AI</h1>
-                            <p class="text-sm font-bold text-slate-600">Relatório Executivo de Auditoria do Caixa</p>
+                <!-- Drawer Content -->
+                <div class="flex-grow p-5 space-y-5">
+                    
+                    <!-- Box Explanation -->
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs text-slate-600 leading-relaxed italic">
+                        "Identificar esses erros ajuda a clarear nossa mente e abre espaço para amar as pessoas exatamente como o Senhor nos ensinou."
+                    </div>
+
+                    <!-- List of Thinking Errors -->
+                    <div class="space-y-4">
+                        <div class="p-3 bg-red-50/50 rounded-lg border border-red-100">
+                            <h4 class="font-bold text-xs text-lds-accent uppercase tracking-wider">1. Pensamento de Tudo ou Nada</h4>
+                            <p class="text-xs text-slate-600 mt-1">Ver situações apenas em termos opostos (preto ou branco). Se seu empenho não for impecável, você se qualifica como um fracasso absoluto.</p>
                         </div>
-                        <div class="text-right text-xs text-slate-500">
-                            <p class="font-bold">Gerado em: <span id="print-date">2026-06-29</span></p>
-                            <p>Análise de Pendências de Obras</p>
+
+                        <div class="p-3 bg-red-50/50 rounded-lg border border-red-100">
+                            <h4 class="font-bold text-xs text-lds-accent uppercase tracking-wider">2. Filtro Mental</h4>
+                            <p class="text-xs text-slate-600 mt-1">Focar unicamente em um detalhe negativo em vez de ver o mosaico completo, distorcendo toda a situação ao redor.</p>
+                        </div>
+
+                        <div class="p-3 bg-red-50/50 rounded-lg border border-red-100">
+                            <h4 class="font-bold text-xs text-lds-accent uppercase tracking-wider">3. Desqualificação do Positivo</h4>
+                            <p class="text-xs text-slate-600 mt-1">Rejeitar ou insistir que experiências positivas e bênçãos "não contam" devido à situação atual.</p>
+                        </div>
+
+                        <div class="p-3 bg-red-50/50 rounded-lg border border-red-100">
+                            <h4 class="font-bold text-xs text-lds-accent uppercase tracking-wider">4. Conclusões Precipitadas</h4>
+                            <p class="text-xs text-slate-600 mt-1">Presumir de forma arbitrária que sabe os sentimentos negativos alheios (Leitura de Mente) ou antever falhas futuras (Previsão do Futuro).</p>
+                        </div>
+
+                        <div class="p-3 bg-red-50/50 rounded-lg border border-red-100">
+                            <h4 class="font-bold text-xs text-lds-accent uppercase tracking-wider">5. Catastrofização</h4>
+                            <p class="text-xs text-slate-600 mt-1">Exagerar desproporcionalmente as consequências de um problema real, assumindo um desfecho terrível.</p>
+                        </div>
+
+                        <div class="p-3 bg-red-50/50 rounded-lg border border-red-100">
+                            <h4 class="font-bold text-xs text-lds-accent uppercase tracking-wider">6. Raciocínio Emocional</h4>
+                            <p class="text-xs text-slate-600 mt-1">Acreditar que seus sentimentos dolorosos ou negativos são verdades factuais absolutas sobre seu valor espiritual ou caráter.</p>
+                        </div>
+
+                        <div class="p-3 bg-red-50/50 rounded-lg border border-red-100">
+                            <h4 class="font-bold text-xs text-lds-accent uppercase tracking-wider">7. Declarações de "Deveria"</h4>
+                            <p class="text-xs text-slate-600 mt-1">Fazer autocobranças extremas e regras rígidas de conduta ("Eu deveria"), gerando sentimentos de culpa excessivos e frustração constante.</p>
+                        </div>
+
+                        <div class="p-3 bg-red-50/50 rounded-lg border border-red-100">
+                            <h4 class="font-bold text-xs text-lds-accent uppercase tracking-wider">8. Rotulagem</h4>
+                            <p class="text-xs text-slate-600 mt-1">Forma severa de Pensamento Tudo ou Nada. Atribuir um rótulo nocivo definitivo a si mesmo ou aos outros em vez de tratar apenas a ação isolada.</p>
+                        </div>
+
+                        <div class="p-3 bg-red-50/50 rounded-lg border border-red-100">
+                            <h4 class="font-bold text-xs text-lds-accent uppercase tracking-wider">9. Personalização</h4>
+                            <p class="text-xs text-slate-600 mt-1">Assumir inteira responsabilidade por resultados negativos fora de seu controle direto (como o arbítrio de outras pessoas).</p>
                         </div>
                     </div>
+
                 </div>
 
-                <!-- Specific House Financial cards -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Orçamento (Budget)</span>
-                        <span class="text-2xl font-extrabold text-slate-900 mt-1" id="detail-card-budgeted">$0.00</span>
-                        <div class="mt-2 text-xs text-slate-500">
-                            Custo de obra estimado contratual
-                        </div>
-                    </div>
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Liberado pelo Banco</span>
-                        <span class="text-2xl font-extrabold text-emerald-600 mt-1" id="detail-card-authorized">$0.00</span>
-                        <div class="mt-2 text-xs text-slate-500">
-                            Etapas físicas validadas e pagas
-                        </div>
-                    </div>
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block">Falta o Banco Liberar</span>
-                        <span class="text-2xl font-extrabold text-amber-500 mt-1" id="detail-card-available">$0.00</span>
-                        <div class="mt-2 text-xs text-slate-500">
-                            Equivale à parte que falta fazer
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Thermometer of completion -->
-                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
-                    <div class="flex justify-between items-center mb-3">
-                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Progresso de Execução Física Auditada</h3>
-                        <span class="text-lg font-extrabold text-emerald-500" id="detail-thermometer-pct">0%</span>
-                    </div>
-                    <div class="w-full bg-slate-100 rounded-full h-4 overflow-hidden p-0.5 border border-slate-200/30">
-                        <div id="detail-thermometer-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
-                    </div>
-                    <p class="text-xs text-slate-500 mt-2.5">
-                        Este termômetro indica a proporção de etapas que já foram <strong class="text-slate-700">100% finalizadas</strong> ou que já receberam aprovação de liberação pelo banco inspector.
-                    </p>
-                </div>
-
-                <!-- Pending Items Details List -->
-                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 no-print">
-                        <div>
-                            <h2 class="text-lg font-bold text-slate-900" id="detail-list-title">Itens Pendentes e Orçado</h2>
-                            <p class="text-xs text-slate-500">Lista completa com descrições originais em inglês conforme a planilha do budget</p>
-                        </div>
-                        
-                        <!-- Toggle Filters -->
-                        <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-lg text-xs font-semibold">
-                            <button onclick="setDetailFilter('all')" id="btn-filter-all" class="px-3 py-1.5 rounded-md bg-white text-slate-800 shadow-sm">Todos</button>
-                            <button onclick="setDetailFilter('pending')" id="btn-filter-pending" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-800 transition">Apenas Pendentes</button>
-                        </div>
-                    </div>
-
-                    <!-- Printed-only header (hidden on screen) -->
-                    <div class="hidden print:block p-4 bg-slate-100 border-b border-slate-200 text-sm font-bold">
-                        Lista completa de itens de obra e saldos em aberto para liberação bancária (USD)
-                    </div>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50 text-[10px] uppercase font-bold text-slate-500 tracking-wider border-b border-slate-100">
-                                    <th class="py-3 px-6">Sequence</th>
-                                    <th class="py-3 px-6">Description (Nome no Excel)</th>
-                                    <th class="py-3 px-6 text-right">Budgeted (Orçado)</th>
-                                    <th class="py-3 px-6 text-right">Prev. Authorized (Liberado)</th>
-                                    <th class="py-3 px-6 text-right">Available (Falta Liberar)</th>
-                                    <th class="py-3 px-6 text-center">% Funded</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm text-slate-700" id="detail-items-table-body">
-                                <!-- Loaded dynamically via JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Practical explanation box for leigos -->
-                <div class="bg-blue-50/40 p-6 rounded-3xl border border-blue-100 leading-relaxed text-sm text-blue-800">
-                    <h4 class="font-bold mb-2 flex items-center gap-1.5 text-blue-900">
-                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                        <span>O que falta fazer na obra para liberar esse dinheiro?</span>
-                    </h4>
-                    <p class="text-xs text-blue-700">
-                        Para liberar o saldo restante, o empreiteiro deve concluir as etapas com saldos <strong class="text-slate-800">Available</strong> acima de $0. O banco vistoria as conclusões e autoriza mais depósitos. Itens com <strong>100% Funded</strong> indicam etapas totalmente pagas e concluídas pelo construtor.
-                    </p>
+                <!-- Footer button inside drawer -->
+                <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
+                    <button onclick="toggleCheatSheet()" class="w-full bg-lds-blue hover:bg-lds-blueLight text-white font-bold py-2 rounded-lg text-xs tracking-wider uppercase transition">
+                        Entendido, voltar ao quiz
+                    </button>
                 </div>
 
             </div>
+        </div>
+    </div>
+    <!-- Overlay Backdrop -->
+    <div id="cheat-backdrop" onclick="toggleCheatSheet()" class="hidden fixed inset-0 bg-slate-900/40 z-40 transition-opacity duration-300"></div>
 
-        </section>
-    </main>
-
-    <!-- JAVASCRIPT LOGIC AND CORE DATA IN MEMORY -->
     <script>
-        // BASE DATA COPIED DIRECTLY FROM THE SOURCE EXCEL BUDGETS
-        const initialPortfolio = {
-            "1462 Dufferin Ave": [
-                {seq: 1, desc: "Project/Site Management", budgeted: 5500, authorized: 2365, available: 3135, pct: 43},
-                {seq: 2, desc: "Site Prep: Grading/Excavation", budgeted: 8700, authorized: 8700, available: 0, pct: 100},
-                {seq: 3, desc: "Ground Elevation", budgeted: 18100, authorized: 18100, available: 0, pct: 100},
-                {seq: 4, desc: "Foundation", budgeted: 27300, authorized: 27300, available: 0, pct: 100},
-                {seq: 5, desc: "Steam Wall", budgeted: 1500, authorized: 1500, available: 0, pct: 100},
-                {seq: 6, desc: "Masonry & Framing", budgeted: 14900, authorized: 14155, available: 745, pct: 95},
-                {seq: 7, desc: "Roof (including soffit/fascia & gutters)", budgeted: 10200, authorized: 5100, available: 5100, pct: 50},
-                {seq: 8, desc: "Exterior/Siding/Stucco", budgeted: 9200, authorized: 0, available: 9200, pct: 0},
-                {seq: 9, desc: "Windows/Exterior Doors", budgeted: 6100, authorized: 0, available: 6100, pct: 0},
-                {seq: 10, desc: "Plumbing - Rough", budgeted: 9500, authorized: 9500, available: 0, pct: 100},
-                {seq: 11, desc: "Plumbing - Finish", budgeted: 3600, authorized: 0, available: 3600, pct: 0},
-                {seq: 12, desc: "Electrical - Rough", budgeted: 9400, authorized: 8650, available: 750, pct: 92},
-                {seq: 13, desc: "Electrical  - Finish/Fixtures", budgeted: 2700, authorized: 0, available: 2700, pct: 0},
-                {seq: 14, desc: "HVAC - Rough", budgeted: 10800, authorized: 10800, available: 0, pct: 100},
-                {seq: 15, desc: "HVAC - Finish", budgeted: 3000, authorized: 0, available: 3000, pct: 0},
-                {seq: 16, desc: "Insulation/Drywall", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 17, desc: "Interior Doors/Trim", budgeted: 4200, authorized: 0, available: 4200, pct: 0},
-                {seq: 18, desc: "Paint", budgeted: 6200, authorized: 0, available: 6200, pct: 0},
-                {seq: 19, desc: "Flooring", budgeted: 4500, authorized: 0, available: 4500, pct: 0},
-                {seq: 20, desc: "Kitchen - Cabinets", budgeted: 17300, authorized: 0, available: 17300, pct: 0},
-                {seq: 21, desc: "Kitchen - Countertops", budgeted: 7300, authorized: 0, available: 7300, pct: 0},
-                {seq: 22, desc: "Kitchen - Tile Work", budgeted: 1200, authorized: 0, available: 1200, pct: 0},
-                {seq: 23, desc: "Kitchen - Appliances", budgeted: 1800, authorized: 0, available: 1800, pct: 0},
-                {seq: 24, desc: "Septic Tank / Well", budgeted: 25500, authorized: 0, available: 25500, pct: 0},
-                {seq: 25, desc: "Bathroom - Tile Work", budgeted: 2300, authorized: 0, available: 2300, pct: 0},
-                {seq: 26, desc: "Bathrooom - Vanities", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 27, desc: "Bathroom - Fixtures", budgeted: 700, authorized: 0, available: 700, pct: 0},
-                {seq: 28, desc: "Pavers Driveway", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 29, desc: "Landscaping", budgeted: 6300, authorized: 0, available: 6300, pct: 0},
-                {seq: 30, desc: "Final Clean", budgeted: 400, authorized: 0, available: 400, pct: 0},
-                {seq: 31, desc: "Contingency", budgeted: 15260, authorized: 6561.80, available: 8698.20, pct: 43}
-            ],
-            "3245 Pericles Ave": [
-                {seq: 1, desc: "Project/Site Management", budgeted: 5500, authorized: 3205, available: 2295, pct: 58.27},
-                {seq: 2, desc: "Site Prep: Grading/Excavation", budgeted: 8700, authorized: 8700, available: 0, pct: 100},
-                {seq: 3, desc: "Ground Elevation", budgeted: 18100, authorized: 18100, available: 0, pct: 100},
-                {seq: 4, desc: "Foundation", budgeted: 27300, authorized: 27300, available: 0, pct: 100},
-                {seq: 5, desc: "Steam Wall", budgeted: 1500, authorized: 1500, available: 0, pct: 100},
-                {seq: 6, desc: "Masonry & Framing", budgeted: 14900, authorized: 14155, available: 745, pct: 95},
-                {seq: 7, desc: "Roof (including soffit/fascia & gutters)", budgeted: 10200, authorized: 8200, available: 2000, pct: 80.39},
-                {seq: 8, desc: "Exterior/Siding/Stucco", budgeted: 9200, authorized: 0, available: 9200, pct: 0},
-                {seq: 9, desc: "Windows/Exterior Doors", budgeted: 6100, authorized: 4575, available: 1525, pct: 75},
-                {seq: 10, desc: "Plumbing - Rough", budgeted: 9500, authorized: 9500, available: 0, pct: 100},
-                {seq: 11, desc: "Plumbing - Finish", budgeted: 3600, authorized: 0, available: 3600, pct: 0},
-                {seq: 12, desc: "Electrical - Rough", budgeted: 9400, authorized: 8930, available: 470, pct: 95},
-                {seq: 13, desc: "Electrical  - Finish/Fixtures", budgeted: 2700, authorized: 0, available: 2700, pct: 0},
-                {seq: 14, desc: "HVAC - Rough", budgeted: 10800, authorized: 10800, available: 0, pct: 100},
-                {seq: 15, desc: "HVAC - Finish", budgeted: 3000, authorized: 0, available: 3000, pct: 0},
-                {seq: 16, desc: "Insulation/Drywall", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 17, desc: "Interior Doors/Trim", budgeted: 4200, authorized: 0, available: 4200, pct: 0},
-                {seq: 18, desc: "Paint", budgeted: 6200, authorized: 0, available: 6200, pct: 0},
-                {seq: 19, desc: "Flooring", budgeted: 4500, authorized: 0, available: 4500, pct: 0},
-                {seq: 20, desc: "Kitchen - Cabinets", budgeted: 14800, authorized: 0, available: 14800, pct: 0},
-                {seq: 21, desc: "Kitchen - Countertops", budgeted: 7300, authorized: 0, available: 7300, pct: 0},
-                {seq: 22, desc: "Kitchen - Tile Work", budgeted: 1200, authorized: 0, available: 1200, pct: 0},
-                {seq: 23, desc: "Kitchen - Appliances", budgeted: 1800, authorized: 0, available: 1800, pct: 0},
-                {seq: 24, desc: "Septic Tank / Well", budgeted: 25500, authorized: 0, available: 25500, pct: 0},
-                {seq: 25, desc: "Bathroom - Tile Work", budgeted: 2300, authorized: 0, available: 2300, pct: 0},
-                {seq: 26, desc: "Bathrooom - Vanities", budgeted: 8400, authorized: 0, available: 8400, pct: 0},
-                {seq: 27, desc: "Bathroom - Fixtures", budgeted: 700, authorized: 0, available: 700, pct: 0},
-                {seq: 28, desc: "Pavers Driveway", budgeted: 7900, authorized: 0, available: 7900, pct: 0},
-                {seq: 29, desc: "Landscaping", budgeted: 5300, authorized: 0, available: 5300, pct: 0},
-                {seq: 30, desc: "Final Clean", budgeted: 400, authorized: 0, available: 400, pct: 0},
-                {seq: 31, desc: "Contingency", budgeted: 24440, authorized: 11413.48, available: 13026.52, pct: 46.7}
-            ],
-            "3265 Pericles Ave": [
-                {seq: 1, desc: "Project/Site Management", budgeted: 5500, authorized: 3080, available: 2420, pct: 56},
-                {seq: 2, desc: "Site Prep: Grading/Excavation", budgeted: 8700, authorized: 8700, available: 0, pct: 100},
-                {seq: 3, desc: "Ground Elevation", budgeted: 18100, authorized: 18100, available: 0, pct: 100},
-                {seq: 4, desc: "Foundation", budgeted: 27300, authorized: 27300, available: 0, pct: 100},
-                {seq: 5, desc: "Steam Wall", budgeted: 1500, authorized: 1500, available: 0, pct: 100},
-                {seq: 6, desc: "Masonry & Framing", budgeted: 14900, authorized: 14155, available: 745, pct: 95},
-                {seq: 7, desc: "Roof (including soffit/fascia & gutters)", budgeted: 10200, authorized: 8200, available: 2000, pct: 80.39},
-                {seq: 8, desc: "Exterior/Siding/Stucco", budgeted: 9200, authorized: 0, available: 9200, pct: 0},
-                {seq: 9, desc: "Windows/Exterior Doors", budgeted: 6100, authorized: 4575, available: 1525, pct: 75},
-                {seq: 10, desc: "Plumbing - Rough", budgeted: 9500, authorized: 9500, available: 0, pct: 100},
-                {seq: 11, desc: "Plumbing - Finish", budgeted: 3600, authorized: 0, available: 3600, pct: 0},
-                {seq: 12, desc: "Electrical - Rough", budgeted: 9400, authorized: 9400, available: 0, pct: 100},
-                {seq: 13, desc: "Electrical  - Finish/Fixtures", budgeted: 2700, authorized: 0, available: 2700, pct: 0},
-                {seq: 14, desc: "HVAC - Rough", budgeted: 10800, authorized: 10800, available: 0, pct: 100},
-                {seq: 15, desc: "HVAC - Finish", budgeted: 3000, authorized: 0, available: 3000, pct: 0},
-                {seq: 16, desc: "Insulation/Drywall", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 17, desc: "Interior Doors/Trim", budgeted: 4200, authorized: 0, available: 4200, pct: 0},
-                {seq: 18, desc: "Paint", budgeted: 6200, authorized: 0, available: 6200, pct: 0},
-                {seq: 19, desc: "Flooring", budgeted: 4500, authorized: 0, available: 4500, pct: 0},
-                {seq: 20, desc: "Kitchen - Cabinets", budgeted: 17300, authorized: 0, available: 17300, pct: 0},
-                {seq: 21, desc: "Kitchen - Countertops", budgeted: 7300, authorized: 0, available: 7300, pct: 0},
-                {seq: 22, desc: "Kitchen - Tile Work", budgeted: 1200, authorized: 0, available: 1200, pct: 0},
-                {seq: 23, desc: "Kitchen - Appliances", budgeted: 1800, authorized: 0, available: 1800, pct: 0},
-                {seq: 24, desc: "Septic Tank / Well", budgeted: 25500, authorized: 0, available: 25500, pct: 0},
-                {seq: 25, desc: "Bathroom - Tile Work", budgeted: 2300, authorized: 0, available: 2300, pct: 0},
-                {seq: 26, desc: "Bathrooom - Vanities", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 27, desc: "Bathroom - Fixtures", budgeted: 700, authorized: 0, available: 700, pct: 0},
-                {seq: 28, desc: "Pavers Driveway", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 29, desc: "Landscaping", budgeted: 6300, authorized: 0, available: 6300, pct: 0},
-                {seq: 30, desc: "Final Clean", budgeted: 400, authorized: 0, available: 400, pct: 0},
-                {seq: 31, desc: "Contingency", budgeted: 24940, authorized: 11472.40, available: 13467.60, pct: 46}
-            ],
-            "5126 Aberback St": [
-                {seq: 1, desc: "Project/Site Management", budgeted: 5500, authorized: 1540, available: 3960, pct: 28},
-                {seq: 2, desc: "Site Prep: Grading/Excavation", budgeted: 8700, authorized: 8700, available: 0, pct: 100},
-                {seq: 3, desc: "Ground Elevation", budgeted: 18100, authorized: 18100, available: 0, pct: 100},
-                {seq: 4, desc: "Foundation", budgeted: 27300, authorized: 27300, available: 0, pct: 100},
-                {seq: 5, desc: "Steam Wall", budgeted: 1500, authorized: 1500, available: 0, pct: 100},
-                {seq: 6, desc: "Masonry & Framing", budgeted: 14900, authorized: 14155, available: 745, pct: 95},
-                {seq: 7, desc: "Roof (including soffit/fascia & gutters)", budgeted: 10200, authorized: 4080, available: 6120, pct: 40},
-                {seq: 8, desc: "Exterior/Siding/Stucco", budgeted: 9200, authorized: 0, available: 9200, pct: 0},
-                {seq: 9, desc: "Windows/Exterior Doors", budgeted: 6100, authorized: 0, available: 6100, pct: 0},
-                {seq: 10, desc: "Plumbing - Rough", budgeted: 9500, authorized: 0, available: 9500, pct: 0},
-                {seq: 11, desc: "Plumbing - Finish", budgeted: 3600, authorized: 0, available: 3600, pct: 0},
-                {seq: 12, desc: "Electrical - Rough", budgeted: 9400, authorized: 0, available: 9400, pct: 0},
-                {seq: 13, desc: "Electrical  - Finish/Fixtures", budgeted: 2700, authorized: 0, available: 2700, pct: 0},
-                {seq: 14, desc: "HVAC - Rough", budgeted: 10800, authorized: 0, available: 10800, pct: 0},
-                {seq: 15, desc: "HVAC - Finish", budgeted: 3000, authorized: 0, available: 3000, pct: 0},
-                {seq: 16, desc: "Insulation/Drywall", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 17, desc: "Interior Doors/Trim", budgeted: 4200, authorized: 0, available: 4200, pct: 0},
-                {seq: 18, desc: "Paint", budgeted: 6200, authorized: 0, available: 6200, pct: 0},
-                {seq: 19, desc: "Flooring", budgeted: 4500, authorized: 0, available: 4500, pct: 0},
-                {seq: 20, desc: "Kitchen - Cabinets", budgeted: 17300, authorized: 0, available: 17300, pct: 0},
-                {seq: 21, desc: "Kitchen - Countertops", budgeted: 7300, authorized: 0, available: 7300, pct: 0},
-                {seq: 22, desc: "Kitchen - Tile Work", budgeted: 1200, authorized: 0, available: 1200, pct: 0},
-                {seq: 23, desc: "Kitchen - Appliances", budgeted: 1800, authorized: 0, available: 1800, pct: 0},
-                {seq: 24, desc: "Septic Tank / Well", budgeted: 25500, authorized: 0, available: 25500, pct: 0},
-                {seq: 25, desc: "Bathroom - Tile Work", budgeted: 2300, authorized: 0, available: 2300, pct: 0},
-                {seq: 26, desc: "Bathrooom - Vanities", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 27, desc: "Bathroom - Fixtures", budgeted: 700, authorized: 0, available: 700, pct: 0},
-                {seq: 28, desc: "Pavers Driveway", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 29, desc: "Landscaping", budgeted: 6300, authorized: 0, available: 6300, pct: 0},
-                {seq: 30, desc: "Final Clean", budgeted: 400, authorized: 0, available: 400, pct: 0},
-                {seq: 31, desc: "Contingency", budgeted: 26040, authorized: 7291.20, available: 18748.80, pct: 28}
-            ],
-            "5674 Gadshaw Ave": [
-                {seq: 1, desc: "Project/Site Management", budgeted: 5500, authorized: 1210, available: 4290, pct: 22},
-                {seq: 2, desc: "Site Prep: Grading/Excavation", budgeted: 8700, authorized: 8700, available: 0, pct: 100},
-                {seq: 3, desc: "Ground Elevation", budgeted: 18100, authorized: 18100, available: 0, pct: 100},
-                {seq: 4, desc: "Foundation", budgeted: 27300, authorized: 27300, available: 0, pct: 100},
-                {seq: 5, desc: "Steam Wall", budgeted: 1500, authorized: 1500, available: 0, pct: 100},
-                {seq: 6, desc: "Masonry & Framing", budgeted: 14900, authorized: 0, available: 14900, pct: 0},
-                {seq: 7, desc: "Roof (including soffit/fascia & gutters)", budgeted: 10200, authorized: 0, available: 10200, pct: 0},
-                {seq: 8, desc: "Exterior/Siding/Stucco", budgeted: 9200, authorized: 0, available: 9200, pct: 0},
-                {seq: 9, desc: "Windows/Exterior Doors", budgeted: 6100, authorized: 0, available: 6100, pct: 0},
-                {seq: 10, desc: "Plumbing - Rough", budgeted: 9500, authorized: 0, available: 9500, pct: 0},
-                {seq: 11, desc: "Plumbing - Finish", budgeted: 3600, authorized: 0, available: 3600, pct: 0},
-                {seq: 12, desc: "Electrical - Rough", budgeted: 9400, authorized: 1000, available: 8400, pct: 11},
-                {seq: 13, desc: "Electrical  - Finish/Fixtures", budgeted: 2700, authorized: 0, available: 2700, pct: 0},
-                {seq: 14, desc: "HVAC - Rough", budgeted: 10800, authorized: 0, available: 10800, pct: 0},
-                {seq: 15, desc: "HVAC - Finish", budgeted: 3000, authorized: 0, available: 3000, pct: 0},
-                {seq: 16, desc: "Insulation/Drywall", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 17, desc: "Interior Doors/Trim", budgeted: 4200, authorized: 0, available: 4200, pct: 0},
-                {seq: 18, desc: "Paint", budgeted: 6200, authorized: 0, available: 6200, pct: 0},
-                {seq: 19, desc: "Flooring", budgeted: 4500, authorized: 0, available: 4500, pct: 0},
-                {seq: 20, desc: "Kitchen - Cabinets", budgeted: 17300, authorized: 0, available: 17300, pct: 0},
-                {seq: 21, desc: "Kitchen - Countertops", budgeted: 7300, authorized: 0, available: 7300, pct: 0},
-                {seq: 22, desc: "Kitchen - Tile Work", budgeted: 1200, authorized: 0, available: 1200, pct: 0},
-                {seq: 23, desc: "Kitchen - Appliances", budgeted: 1800, authorized: 0, available: 1800, pct: 0},
-                {seq: 24, desc: "Septic Tank / Well", budgeted: 25500, authorized: 0, available: 25500, pct: 0},
-                {seq: 25, desc: "Bathroom - Tile Work", budgeted: 2300, authorized: 0, available: 2300, pct: 0},
-                {seq: 26, desc: "Bathrooom - Vanities", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 27, desc: "Bathroom - Fixtures", budgeted: 700, authorized: 0, available: 700, pct: 0},
-                {seq: 28, desc: "Pavers Driveway", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 29, desc: "Landscaping", budgeted: 6300, authorized: 0, available: 6300, pct: 0},
-                {seq: 30, desc: "Final Clean", budgeted: 400, authorized: 0, available: 400, pct: 0},
-                {seq: 31, desc: "Contingency", budgeted: 25040, authorized: 4000, available: 21040, pct: 16}
-            ],
-            "7327 Cameo Cir": [
-                {seq: 1, desc: "Project/Site Management", budgeted: 5500, authorized: 2420, available: 3080, pct: 44},
-                {seq: 2, desc: "Site Prep: Grading/Excavation", budgeted: 8700, authorized: 8700, available: 0, pct: 100},
-                {seq: 3, desc: "Ground Elevation", budgeted: 18100, authorized: 18100, available: 0, pct: 100},
-                {seq: 4, desc: "Foundation", budgeted: 27300, authorized: 27300, available: 0, pct: 100},
-                {seq: 5, desc: "Steam Wall", budgeted: 1500, authorized: 1500, available: 0, pct: 100},
-                {seq: 6, desc: "Masonry & Framing", budgeted: 14900, authorized: 14155, available: 745, pct: 95},
-                {seq: 7, desc: "Roof (including soffit/fascia & gutters)", budgeted: 10200, authorized: 8670, available: 1530, pct: 85},
-                {seq: 8, desc: "Exterior/Siding/Stucco", budgeted: 9200, authorized: 0, available: 9200, pct: 0},
-                {seq: 9, desc: "Windows/Exterior Doors", budgeted: 6100, authorized: 0, available: 6100, pct: 0},
-                {seq: 10, desc: "Plumbing - Rough", budgeted: 9500, authorized: 8750, available: 750, pct: 92},
-                {seq: 11, desc: "Plumbing - Finish", budgeted: 3600, authorized: 0, available: 3600, pct: 0},
-                {seq: 12, desc: "Electrical - Rough", budgeted: 9400, authorized: 8650, available: 750, pct: 92},
-                {seq: 13, desc: "Electrical  - Finish/Fixtures", budgeted: 2700, authorized: 0, available: 2700, pct: 0},
-                {seq: 14, desc: "HVAC - Rough", budgeted: 10800, authorized: 10050, available: 750, pct: 93},
-                {seq: 15, desc: "HVAC - Finish", budgeted: 3000, authorized: 0, available: 3000, pct: 0},
-                {seq: 16, desc: "Insulation/Drywall", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 17, desc: "Interior Doors/Trim", budgeted: 4200, authorized: 0, available: 4200, pct: 0},
-                {seq: 18, desc: "Paint", budgeted: 6200, authorized: 0, available: 6200, pct: 0},
-                {seq: 19, desc: "Flooring", budgeted: 4500, authorized: 0, available: 4500, pct: 0},
-                {seq: 20, desc: "Kitchen - Cabinets", budgeted: 14800, authorized: 0, available: 14800, pct: 0},
-                {seq: 21, desc: "Kitchen - Countertops", budgeted: 7300, authorized: 0, available: 7300, pct: 0},
-                {seq: 22, desc: "Kitchen - Tile Work", budgeted: 1200, authorized: 0, available: 1200, pct: 0},
-                {seq: 23, desc: "Kitchen - Appliances", budgeted: 1800, authorized: 0, available: 1800, pct: 0},
-                {seq: 24, desc: "Septic Tank / Well", budgeted: 25500, authorized: 0, available: 25500, pct: 0},
-                {seq: 25, desc: "Bathroom - Tile Work", budgeted: 2300, authorized: 0, available: 2300, pct: 0},
-                {seq: 26, desc: "Bathrooom - Vanities", budgeted: 8400, authorized: 0, available: 8400, pct: 0},
-                {seq: 27, desc: "Bathroom - Fixtures", budgeted: 700, authorized: 0, available: 700, pct: 0},
-                {seq: 28, desc: "Pavers Driveway", budgeted: 7900, authorized: 0, available: 7900, pct: 0},
-                {seq: 29, desc: "Landscaping", budgeted: 5300, authorized: 0, available: 5300, pct: 0},
-                {seq: 30, desc: "Final Clean", budgeted: 400, authorized: 0, available: 400, pct: 0},
-                {seq: 31, desc: "Contingency", budgeted: 23570, authorized: 10370.80, available: 13199.20, pct: 44}
-            ],
-            "7850 Grafton Rd": [
-                {seq: 1, desc: "Project/Site Management", budgeted: 5500, authorized: 2530, available: 2970, pct: 46},
-                {seq: 2, desc: "Site Prep: Grading/Excavation", budgeted: 8700, authorized: 8700, available: 0, pct: 100},
-                {seq: 3, desc: "Ground Elevation", budgeted: 18100, authorized: 18100, available: 0, pct: 100},
-                {seq: 4, desc: "Foundation", budgeted: 27300, authorized: 27300, available: 0, pct: 100},
-                {seq: 5, desc: "Steam Wall", budgeted: 1500, authorized: 1500, available: 0, pct: 100},
-                {seq: 6, desc: "Masonry & Framing", budgeted: 14900, authorized: 14155, available: 745, pct: 95},
-                {seq: 7, desc: "Roof (including soffit/fascia & gutters)", budgeted: 10200, authorized: 8160, available: 2040, pct: 80},
-                {seq: 8, desc: "Exterior/Siding/Stucco", budgeted: 9200, authorized: 0, available: 9200, pct: 0},
-                {seq: 9, desc: "Windows/Exterior Doors", budgeted: 6100, authorized: 4880, available: 1220, pct: 80},
-                {seq: 10, desc: "Plumbing - Rough", budgeted: 9500, authorized: 8750, available: 750, pct: 92},
-                {seq: 11, desc: "Plumbing - Finish", budgeted: 3600, authorized: 0, available: 3600, pct: 0},
-                {seq: 12, desc: "Electrical  - Finish/Fixtures", budgeted: 2700, authorized: 0, available: 2700, pct: 0},
-                {seq: 13, desc: "HVAC - Finish", budgeted: 3000, authorized: 0, available: 3000, pct: 0},
-                {seq: 14, desc: "Insulation/Drywall", budgeted: 8900, authorized: 0, available: 8900, pct: 0},
-                {seq: 15, desc: "Interior Doors/Trim", budgeted: 4200, authorized: 0, available: 4200, pct: 0},
-                {seq: 16, desc: "Paint", budgeted: 6200, authorized: 0, available: 6200, pct: 0},
-                {seq: 17, desc: "Flooring", budgeted: 4500, authorized: 0, available: 4500, pct: 0},
-                {seq: 18, desc: "Kitchen - Cabinets", budgeted: 14800, authorized: 0, available: 14800, pct: 0},
-                {seq: 19, desc: "Kitchen - Countertops", budgeted: 7300, authorized: 0, available: 7300, pct: 0},
-                {seq: 20, desc: "Kitchen - Tile Work", budgeted: 1200, authorized: 0, available: 1200, pct: 0},
-                {seq: 21, desc: "Kitchen - Appliances", budgeted: 1800, authorized: 0, available: 1800, pct: 0},
-                {seq: 22, desc: "Septic Tank / Well", budgeted: 25500, authorized: 0, available: 25500, pct: 0},
-                {seq: 23, desc: "Bathroom - Tile Work", budgeted: 2300, authorized: 0, available: 2300, pct: 0},
-                {seq: 24, desc: "Bathrooom - Vanities", budgeted: 8400, authorized: 0, available: 8400, pct: 0},
-                {seq: 25, desc: "Bathroom - Fixtures", budgeted: 700, authorized: 0, available: 700, pct: 0},
-                {seq: 26, desc: "Pavers Driveway", budgeted: 7900, authorized: 0, available: 7900, pct: 0},
-                {seq: 27, desc: "Landscaping", budgeted: 5300, authorized: 0, available: 5300, pct: 0},
-                {seq: 28, desc: "Final Clean", budgeted: 400, authorized: 0, available: 400, pct: 0},
-                {seq: 29, desc: "Contingency", budgeted: 23570, authorized: 10842.20, available: 12727.80, pct: 46}
-            ]
-        };
-
-        // Static parameters from the investor
-        const globalCashflow = {
-            investorPaid: 1227950.00,
-            bankReceived: 614636.00
-        };
-
-        let activeTab = 'overview';
-        let detailFilter = 'all'; // 'all' or 'pending'
-        let chartInstance = null;
-
-        // Utility to format values nicely
-        function fmtUsd(num) {
-            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
-        }
-
-        // Calculate portfolio aggregates on the fly
-        function getAggregates() {
-            let totalB = 0;
-            let totalAu = 0;
-            let totalAv = 0;
-            let count = 0;
-            let sumPcts = 0;
-
-            for (const house in initialPortfolio) {
-                const items = initialPortfolio[house];
-                let b = 0, au = 0, av = 0;
-                items.forEach(i => {
-                    b += i.budgeted;
-                    au += i.authorized;
-                    av += i.available;
-                });
-                totalB += b;
-                totalAu += au;
-                totalAv += av;
-                sumPcts += (au / b) * 100;
-                count++;
+        // Database of all 10 Quorum Case Studies matching the PDF scenarios
+        const caseDatabase = [
+            {
+                theme: "Ministração",
+                badge: "Caso 1 de 10",
+                scenario: "Augusto é encarregado de ministrar a uma família que não frequenta as reuniões há anos. O trabalho consome muito de seu tempo e ele pensa: 'Como eu não vou conseguir visitá-los toda semana com calma devido à minha rotina, não vale a pena nem fazer contato, pois eles com certeza vão me rejeitar'. Ele desiste da ministração.",
+                options: [
+                    { text: "Raciocínio Emocional", isCorrect: false },
+                    { text: "Minimização", isCorrect: false },
+                    { text: "Pensamento de Tudo ou Nada / Conclusões Precipitadas", isCorrect: true },
+                    { text: "Personalização", isCorrect: false }
+                ],
+                rationale: "Augusto demonstra o Pensamento de Tudo ou Nada ao achar que o serviço só vale a pena se for perfeito, além de Conclusões Precipitadas ao prever rejeição sem antes tentar contato.",
+                healing: "\"O Salvador ministrava a uma alma de cada vez. Desqualificar o serviço por falta de tempo perfeito ignora o poder de pequenos atos de amor constantes.\""
+            },
+            {
+                theme: "Casamento",
+                badge: "Caso 2 de 10",
+                scenario: "O casamento de Jorge passa por uma fase desgastante. Certo dia, sua esposa se esquece de um compromisso familiar importante. Jorge foca unicamente nessa falha, ignorando todo o apoio e amor que ela demonstrou na última semana, e pensa: 'Ela é totalmente irresponsável e egoísta, nosso casamento está arruinado'.",
+                options: [
+                    { text: "Filtro Mental / Rotulagem", isCorrect: true },
+                    { text: "Previsão do Futuro", isCorrect: false },
+                    { text: "Desqualificação do Positivo", isCorrect: false },
+                    { text: "Declarações de 'Deveria'", isCorrect: false }
+                ],
+                rationale: "Jorge aplica um Filtro Mental ao focar no único erro do cônjuge, ignorando os atos de amor. Ele também usa Rotulagem ao taxar a esposa como irresponsável e egoísta por uma falha isolada.",
+                healing: "\"Assim como Bela no conto 'A Bela e a Fera' aprendeu a olhar além das aparências exteriores e da rispidez, o portador do sacerdócio deve olhar além dos erros pontuais para enxergar o valor infinito e divino de sua companheira eterna.\""
+            },
+            {
+                theme: "Filhos",
+                badge: "Caso 3 de 10",
+                scenario: "O filho adolescente de Mário decidiu afastar-se da atividade na Igreja. Mário entra em profundo desespero e culpa, pensando: 'Eu deveria ter sido o líder espiritual perfeito na minha casa. Se ele tomou essa decisão, a culpa é inteiramente dos meus erros passados'.",
+                options: [
+                    { text: "Filtro Mental e Rotulagem", isCorrect: false },
+                    { text: "Desqualificação do Positivo", isCorrect: false },
+                    { text: "Personalização / Declarações de 'Deveria'", isCorrect: true },
+                    { text: "Previsão do Futuro", isCorrect: false }
+                ],
+                rationale: "Mário aplica a Personalização ao se sentir totalmente culpado pelo arbítrio e escolha do filho, e as Declarações de 'Deveria' ao exigir uma conduta irreal de paternidade impecável do passado.",
+                healing: "\"O amor de Deus é adaptado às necessidades e ao arbítrio de cada indivíduo. Assumir total culpa pelas escolhas de terceiros ignora o arbítrio e impede o pai de ministrar ao filho com puro amor cristão, sem o peso da autocondenação.\""
+            },
+            {
+                theme: "Autossuficiência",
+                badge: "Caso 4 de 10",
+                scenario: "Carlos perdeu o emprego e precisa sustentar sua família. Ao olhar o mercado de trabalho, ele pensa: 'Eu nunca mais vou encontrar uma vaga que pague bem, nós vamos perder nossa casa e passar extrema necessidade'. Ele fica paralisado e deixa de enviar currículos.",
+                options: [
+                    { text: "Catastrofização / Previsão do Futuro", isCorrect: true },
+                    { text: "Minimização", isCorrect: false },
+                    { text: "Declarações de 'Deveria'", isCorrect: false },
+                    { text: "Leitura de Mente", isCorrect: false }
+                ],
+                rationale: "Carlos entra no ciclo da Catastrofização ao imaginar o pior cenário de falência extrema, além de Previsão do Futuro ao assumir que nunca encontrará vagas no amanhã.",
+                healing: "\"O Élder Caussé testifica que 'o Deus que governa as galáxias também guia nossa vida pessoal. Deus está nos detalhes'. Superar a catástrofe exige fé de que o Pai Celestial cuida dos Seus filhos mais do que dos passarinhos.\""
+            },
+            {
+                theme: "Frequência ao Templo",
+                badge: "Caso 5 de 10",
+                scenario: "Lucas sente-se muito sobrecarregado com as cobranças do dia a dia e não consegue ir ao templo há dois meses. Ele pensa: 'Eu deveria ir ao templo todo mês religiosamente. Como não fui, estou me sentindo espiritualmente fraco e indigno, então não faz sentido eu portar o sacerdócio'.",
+                options: [
+                    { text: "Minimização", isCorrect: false },
+                    { text: "Declarações de 'Deveria' / Raciocínio Emocional", isCorrect: true },
+                    { text: "Previsão do Futuro", isCorrect: false },
+                    { text: "Personalização", isCorrect: false }
+                ],
+                rationale: "Lucas se tortura usando as regras rígidas do 'Deveria' e confunde seus sentimentos biológicos de cansaço com indignidade espiritual real (Raciocínio Emocional).",
+                healing: "\"A Expiação é um dom extremamente íntimo e adaptado a cada pessoa. Confundir sentimentos de cansaço ou frustração com indignidade afasta o irmão da fonte de fortalecimento que é a casa do Senhor.\""
+            },
+            {
+                theme: "Dízimo",
+                badge: "Caso 6 de 10",
+                scenario: "Renato recebe um salário modesto. Na hora de pagar o dízimo, ele pensa: 'Minha contribuição de poucos reais é insignificante para os projetos grandiosos da Igreja. Deus não precisa desse valor e isso não vai mudar minha situação financeira ruim'. Ele deixa de pagar.",
+                options: [
+                    { text: "Rotulagem", isCorrect: false },
+                    { text: "Filtro Mental", isCorrect: false },
+                    { text: "Minimização / Desqualificação do Positivo", isCorrect: true },
+                    { text: "Raciocínio Emocional", isCorrect: false }
+                ],
+                rationale: "Renato minimiza o valor de sua obediência honesta, desqualificando o poder positivo de sua pequena contribuição material ao reino de Deus.",
+                healing: "\"'Toda alma tem um valor infinito aos olhos de nosso Criador.' Da mesma forma, cada ato de obediência individual, por menor que pareça materialmente, carrega um poder espiritual imenso e conecta o membro às bênçãos do céu.\""
+            },
+            {
+                theme: "Jejum",
+                badge: "Caso 7 de 10",
+                scenario: "No domingo de jejum, Adriano sente muita dor de cabeça e irritação por causa da fome. Ele conclui: 'Se estou me sentindo com tanta raiva e sem paz, meu jejum não está sendo espiritual. Já que falhei em ter pensamentos puros, meu jejum é um fracasso total'. Ele interrompe o jejum antes do tempo.",
+                options: [
+                    { text: "Raciocínio Emocional / Pensamento de Tudo ou Nada", isCorrect: true },
+                    { text: "Rotulagem", isCorrect: false },
+                    { text: "Previsão do Futuro", isCorrect: false },
+                    { text: "Minimização", isCorrect: false }
+                ],
+                rationale: "Adriano conclui de forma extremista que seu esforço é inútil porque sentiu fome e raiva (Tudo ou Nada), usando emoções físicas de cansaço para julgar seu jejum (Raciocínio Emocional).",
+                healing: "\"O cansaço físico e os sintomas do corpo mortal não anulam a oferta sincera do coração. O Senhor conhece os detalhes e os limites de cada indivíduo e abençoa o esforço imperfeito.\""
+            },
+            {
+                theme: "Aceitar Chamados",
+                badge: "Caso 8 de 10",
+                scenario: "O bispado convida Samuel para servir como secretário do quórum. Samuel, que se considera desorganizado, pensa: 'Eu sou uma negação com computadores e burocracia. Os líderes logo vão perceber que sou incompetente e vão se arrepender de ter me chamado'. Ele recusa o chamado.",
+                options: [
+                    { text: "Personalização", isCorrect: false },
+                    { text: "Conclusões Precipitadas / Rotulagem", isCorrect: true },
+                    { text: "Minimização", isCorrect: false },
+                    { text: "Filtro Mental", isCorrect: false }
+                ],
+                rationale: "Samuel aplica a Rotulagem ao chamar a si mesmo de 'incompetente' e Conclusões Precipitadas ao prever o fracasso e o arrependimento do Bispado no futuro.",
+                healing: "\"O serviço na Igreja expande nosso círculo de amor e nos capacita. O Élder Caussé ensina: 'Passamos a amar as pessoas à medida que as servimos'. O Senhor chama aqueles a quem Ele capacita, vendo nosso potencial divino futuro.\""
+            },
+            {
+                theme: "Relacionamento de Casal",
+                badge: "Caso 9 de 10",
+                scenario: "Felipe nota que sua esposa está em silêncio e mais distante durante a noite. Em vez de perguntar com carinho o que houve, ele presume: 'Ela está brava comigo porque eu esqueci de recolher o lixo ontem. Ela sempre guarda rancor desses pequenos erros'. Ele passa a responder de forma ríspida.",
+                options: [
+                    { text: "Desqualificação do Positivo", isCorrect: false },
+                    { text: "Raciocínio Emocional", isCorrect: false },
+                    { text: "Leitura de Mente / Filtro Mental", isCorrect: true },
+                    { text: "Pensamento de Tudo ou Nada", isCorrect: false }
+                ],
+                rationale: "Felipe lê mentes ao presumir de antemão os sentimentos e os motivos da esposa, aplicando um filtro que assume apenas motivos negativos.",
+                healing: "\"O discipulado exige uma comunicação autêntica e um cuidado de 'conhecer profundamente cada pessoa'. Julgar e ler mentes bloqueia o amor cristão e impede a empatia mútua.\""
+            },
+            {
+                theme: "Autossuficiência e Trabalho",
+                badge: "Caso 10 de 10",
+                scenario: "Roberto lidera um pequeno negócio que teve um mês com lucros abaixo do esperado. Embora o negócio venha crescendo de forma geral nos últimos meses, ele pensa: 'Esse mês foi terrível, todas as estratégias anteriores foram inúteis. Nós vamos falir muito em breve'. Ele perde o sono e a paz.",
+                options: [
+                    { text: "Desqualificação do Positivo / Catastrofização", isCorrect: true },
+                    { text: "Leitura de Mente", isCorrect: false },
+                    { text: "Raciocínio Emocional", isCorrect: false },
+                    { text: "Rotulagem", isCorrect: false }
+                ],
+                rationale: "Roberto desqualifica todos os meses bem-sucedidos anteriores e foca apenas no desvio atual (Catastrofização) prevendo um colapso financeiro.",
+                healing: "\"Manter a visão focada nas 'estrelas' e nos milagres que Deus realiza diariamente ajuda a manter o equilíbrio nas finanças e nos desafios da vida com esperança renovada.\""
             }
+        ];
 
-            return {
-                totalBudgeted: totalB,
-                totalAuthorized: totalAu,
-                totalAvailable: totalAv,
-                avgCompletion: count > 0 ? (sumPcts / count) : 0
-            };
-        }
+        // App State
+        let currentIdx = 0;
+        let score = 0;
+        let selectedOptionIdx = null;
+        let verified = false;
+        let cheatSheetOpen = false;
 
+        // Initialize App
         window.onload = function() {
-            initApp();
+            populateCaseSelector();
         };
 
-        function initApp() {
-            renderSidebarList();
-            renderSelectors();
-            updateDashboardCards();
-            renderOverviewTable();
-            renderAuditChart();
-            renderDetailView();
+        // Populate the dropdown selector
+        function populateCaseSelector() {
+            const selectEl = document.getElementById("case-select");
+            selectEl.innerHTML = "";
+            caseDatabase.forEach((c, index) => {
+                const opt = document.createElement("option");
+                opt.value = index;
+                opt.textContent = c.theme;
+                selectEl.appendChild(opt);
+            });
         }
 
-        function switchTab(tabId) {
-            activeTab = tabId;
-            document.getElementById('tab-overview').classList.add('hidden');
-            document.getElementById('tab-details').classList.add('hidden');
-            document.getElementById('nav-overview').className = "w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl transition text-slate-600 hover:bg-slate-50";
-            document.getElementById('nav-details').className = "w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl transition text-slate-600 hover:bg-slate-50";
-
-            document.getElementById('tab-' + tabId).classList.remove('hidden');
-            document.getElementById('nav-' + tabId).className = "w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold rounded-xl transition bg-blue-50 text-blue-700";
+        // Toggle Guia de Erros (Drawer Overlay)
+        function toggleCheatSheet() {
+            const drawer = document.getElementById("cheat-sheet");
+            const backdrop = document.getElementById("cheat-backdrop");
             
-            if (tabId === 'overview') {
-                renderAuditChart();
+            if (cheatSheetOpen) {
+                drawer.classList.add("translate-x-full");
+                backdrop.classList.add("hidden");
+                cheatSheetOpen = false;
             } else {
-                renderDetailView();
+                drawer.classList.remove("translate-x-full");
+                backdrop.classList.remove("hidden");
+                cheatSheetOpen = true;
             }
         }
 
-        function updateDashboardCards() {
-            const agg = getAggregates();
-            document.getElementById('card-total-budgeted').innerText = fmtUsd(agg.totalBudgeted);
-            document.getElementById('card-total-authorized').innerText = fmtUsd(agg.totalAuthorized);
-            document.getElementById('card-total-available').innerText = fmtUsd(agg.totalAvailable);
-            
-            const pctText = ((agg.totalAuthorized / agg.totalBudgeted) * 100).toFixed(2) + "%";
-            document.getElementById('card-progress-percentage').innerText = pctText;
-            document.getElementById('card-avg-completion').innerText = agg.avgCompletion.toFixed(2) + "%";
-
-            // Update topbar banner metrics
-            document.getElementById('topbar-total-budget').innerText = fmtUsd(agg.totalBudgeted);
-            document.getElementById('topbar-avg-completion').innerText = agg.avgCompletion.toFixed(2) + "%";
+        // NAVIGATION: Start Quiz
+        function startQuiz() {
+            document.getElementById("screen-home").classList.add("hidden");
+            document.getElementById("screen-quiz").classList.remove("hidden");
+            loadCase(0);
         }
 
-        function renderSidebarList() {
-            const container = document.getElementById('sidebar-house-list');
-            container.innerHTML = '';
-            
-            for (const name in initialPortfolio) {
-                const items = initialPortfolio[name];
-                let b = 0, au = 0;
-                items.forEach(i => { b += i.budgeted; au += i.authorized; });
-                const pct = ((au / b) * 100).toFixed(0);
+        // NAVIGATION: Jump directly to a case from dropdown
+        function jumpToCase(index) {
+            loadCase(parseInt(index));
+        }
 
-                const div = document.createElement('div');
-                div.className = "flex items-center justify-between p-2.5 rounded-lg border border-slate-100 hover:bg-slate-50 cursor-pointer transition text-xs font-semibold";
-                div.onclick = () => {
-                    document.getElementById('house-select').value = name;
-                    switchTab('details');
-                    onHouseChange();
-                };
-                div.innerHTML = `
-                    <div class="truncate pr-2">
-                        <span class="block text-slate-800 font-bold truncate">${name}</span>
-                        <span class="text-[10px] text-slate-400 font-medium">Orçado: ${fmtUsd(b)}</span>
+        // NAVIGATION: Prev/Next
+        function navigateQuestion(direction) {
+            let nextIndex = currentIdx + direction;
+            if (nextIndex >= 0 && nextIndex < caseDatabase.length) {
+                loadCase(nextIndex);
+            }
+        }
+
+        // Load Selected Case
+        function loadCase(index) {
+            currentIdx = index;
+            verified = false;
+            selectedOptionIdx = null;
+
+            // Update Header Stats & Select Dropdown value
+            document.getElementById("case-badge").textContent = caseDatabase[index].badge;
+            document.getElementById("case-theme").textContent = caseDatabase[index].theme;
+            document.getElementById("case-select").value = index;
+
+            // Load Scenario
+            document.getElementById("scenario-text").textContent = caseDatabase[index].scenario;
+
+            // Calculate Progress Percentage
+            let progressPct = ((currentIdx + 1) / caseDatabase.length) * 100;
+            document.getElementById("progress-fill").style.width = progressPct + "%";
+
+            // Hide Feedback Panel
+            document.getElementById("feedback-panel").classList.add("hidden");
+
+            // Setup Options
+            const optionsContainer = document.getElementById("options-container");
+            optionsContainer.innerHTML = "";
+
+            caseDatabase[index].options.forEach((opt, idx) => {
+                const button = document.createElement("button");
+                button.className = "w-full text-left p-3.5 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium hover:bg-slate-50 hover:border-slate-300 transition duration-150 flex items-center justify-between";
+                button.id = `opt-${idx}`;
+                button.onclick = () => selectOption(idx);
+
+                button.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="w-6 h-6 flex-shrink-0 bg-slate-100 border border-slate-300 rounded-full flex items-center justify-center font-bold text-xs text-slate-500">${String.fromCharCode(65 + idx)}</span>
+                        <span>${opt.text}</span>
                     </div>
-                    <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-md font-bold">${pct}%</span>
                 `;
-                container.appendChild(div);
+                optionsContainer.appendChild(button);
+            });
+
+            // Adjust navigation button disabled/enabled states
+            document.getElementById("btn-prev").disabled = (currentIdx === 0);
+            if (currentIdx === 0) {
+                document.getElementById("btn-prev").classList.add("opacity-50", "cursor-not-allowed");
+            } else {
+                document.getElementById("btn-prev").classList.remove("opacity-50", "cursor-not-allowed");
             }
+
+            // Restore action button state
+            const actionBtn = document.getElementById("btn-action");
+            actionBtn.textContent = "Verificar Resposta";
+            actionBtn.disabled = true;
+            actionBtn.className = "px-6 py-2.5 text-xs sm:text-sm font-bold bg-slate-300 text-slate-500 cursor-not-allowed rounded-lg shadow transition";
         }
 
-        function renderSelectors() {
-            const select = document.getElementById('house-select');
-            select.innerHTML = '';
-            for (const name in initialPortfolio) {
-                const opt = document.createElement('optgroup');
-                opt.label = name;
-                const innerOpt = document.createElement('option');
-                innerOpt.value = name;
-                innerOpt.innerText = name;
-                select.appendChild(innerOpt);
-            }
+        // Option selection behavior
+        function selectOption(idx) {
+            if (verified) return; // Ignore selections once answer is validated
+
+            // Reset borders of all options
+            caseDatabase[currentIdx].options.forEach((_, optIdx) => {
+                const el = document.getElementById(`opt-${optIdx}`);
+                el.className = "w-full text-left p-3.5 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium hover:bg-slate-50 hover:border-slate-300 transition duration-150 flex items-center justify-between";
+                el.querySelector('span').className = "w-6 h-6 flex-shrink-0 bg-slate-100 border border-slate-300 rounded-full flex items-center justify-center font-bold text-xs text-slate-500";
+            });
+
+            // Set active selection look
+            selectedOptionIdx = idx;
+            const activeEl = document.getElementById(`opt-${idx}`);
+            activeEl.className = "w-full text-left p-3.5 border-2 border-lds-blue bg-blue-50/40 rounded-xl text-xs sm:text-sm font-semibold text-lds-blue transition duration-150 flex items-center justify-between shadow-sm";
+            activeEl.querySelector('span').className = "w-6 h-6 flex-shrink-0 bg-lds-blue border border-lds-blue rounded-full flex items-center justify-center font-bold text-xs text-white";
+
+            // Enable action button
+            const actionBtn = document.getElementById("btn-action");
+            actionBtn.textContent = "Verificar Resposta";
+            actionBtn.disabled = false;
+            actionBtn.className = "px-6 py-2.5 text-xs sm:text-sm font-bold bg-lds-blue hover:bg-lds-blueLight text-white rounded-lg shadow transition cursor-pointer";
         }
 
-        function renderOverviewTable() {
-            const tbody = document.getElementById('overview-properties-table');
-            tbody.innerHTML = '';
+        // Validate Answer
+        function checkAnswer() {
+            if (selectedOptionIdx === null) return;
 
-            for (const name in initialPortfolio) {
-                const items = initialPortfolio[name];
-                let b = 0, au = 0, av = 0;
-                items.forEach(i => { b += i.budgeted; au += i.authorized; av += i.available; });
-                const pct = ((au / b) * 100).toFixed(2);
-
-                const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-50/50 transition cursor-pointer";
-                tr.onclick = () => {
-                    document.getElementById('house-select').value = name;
-                    switchTab('details');
-                    onHouseChange();
-                };
-                tr.innerHTML = `
-                    <td class="py-4 px-6 font-bold text-slate-900">${name}</td>
-                    <td class="py-4 px-6 font-semibold">${fmtUsd(b)}</td>
-                    <td class="py-4 px-6 font-semibold text-blue-600">${fmtUsd(au)}</td>
-                    <td class="py-4 px-6 font-semibold text-amber-500">${fmtUsd(av)}</td>
-                    <td class="py-4 px-6">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-xs text-slate-600">${pct}%</span>
-                            <div class="w-20 bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                                <div class="bg-blue-600 h-full rounded-full" style="width: ${pct}%"></div>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="py-4 px-6 text-right">
-                        <button class="text-blue-600 hover:text-blue-800 font-bold text-xs flex items-center gap-1 justify-end ml-auto">
-                            <span>Auditar</span>
-                            <span>&rarr;</span>
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
+            // If question was already verified, this button now navigates to the next question
+            if (verified) {
+                if (currentIdx + 1 < caseDatabase.length) {
+                    loadCase(currentIdx + 1);
+                } else {
+                    finishQuiz();
+                }
+                return;
             }
-        }
 
-        function renderAuditChart() {
-            const ctx = document.getElementById('cashflow-chart').getContext('2d');
+            const isCorrect = caseDatabase[currentIdx].options[selectedOptionIdx].isCorrect;
+            verified = true;
+
+            // Setup classes for selected item
+            const selectedButton = document.getElementById(`opt-${selectedOptionIdx}`);
             
-            // Get current aggregate total budgeted and authorized
-            const agg = getAggregates();
+            // Layout of Feedback Panels and Modals
+            const feedbackPanel = document.getElementById("feedback-panel");
+            const feedbackIcon = document.getElementById("feedback-icon");
+            const feedbackTitle = document.getElementById("feedback-title");
+            const feedbackRationale = document.getElementById("feedback-rationale");
+            const feedbackHealing = document.getElementById("feedback-healing");
 
-            if (chartInstance) {
-                chartInstance.destroy();
+            if (isCorrect) {
+                score++;
+                document.getElementById("score-counter").textContent = `Acertos: ${score} / 10`;
+
+                // Highlight correct button as green
+                selectedButton.className = "w-full text-left p-3.5 border-2 border-emerald-500 bg-emerald-50/60 rounded-xl text-xs sm:text-sm font-bold text-emerald-800 flex items-center justify-between shadow-sm";
+                selectedButton.querySelector('span').className = "w-6 h-6 flex-shrink-0 bg-emerald-600 border border-emerald-600 rounded-full flex items-center justify-center font-bold text-xs text-white";
+
+                // Show Green Feedback Panel
+                feedbackPanel.className = "bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4 sm:p-5 mb-4 shadow-md fade-in block";
+                feedbackIcon.className = "p-1.5 bg-emerald-500 text-white rounded-full flex-shrink-0";
+                feedbackIcon.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                `;
+                feedbackTitle.textContent = "Acertou! Excelente análise do grupo.";
+            } else {
+                // Highlight incorrect choice as red
+                selectedButton.className = "w-full text-left p-3.5 border-2 border-red-500 bg-red-50/60 rounded-xl text-xs sm:text-sm font-semibold text-red-800 flex items-center justify-between shadow-sm";
+                selectedButton.querySelector('span').className = "w-6 h-6 flex-shrink-0 bg-red-600 border border-red-600 rounded-full flex items-center justify-center font-bold text-xs text-white";
+
+                // Highlight where the correct answer actually was
+                caseDatabase[currentIdx].options.forEach((opt, idx) => {
+                    if (opt.isCorrect) {
+                        const correctBtn = document.getElementById(`opt-${idx}`);
+                        correctBtn.className = "w-full text-left p-3.5 border border-emerald-400 bg-emerald-50/30 rounded-xl text-xs sm:text-sm font-semibold text-emerald-800 flex items-center justify-between";
+                        correctBtn.querySelector('span').className = "w-6 h-6 flex-shrink-0 bg-emerald-100 border border-emerald-400 rounded-full flex items-center justify-center font-bold text-xs text-emerald-700";
+                    }
+                });
+
+                // Show Red/Alert Feedback Panel
+                feedbackPanel.className = "bg-red-50 border-2 border-red-300 rounded-xl p-4 sm:p-5 mb-4 shadow-md fade-in block";
+                feedbackIcon.className = "p-1.5 bg-red-500 text-white rounded-full flex-shrink-0";
+                feedbackIcon.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                `;
+                feedbackTitle.textContent = "Opção incorreta. Analise a correção:";
             }
 
-            chartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['Investidor vs Banco', 'Auditoria Geral Budgets'],
-                    datasets: [
-                        {
-                            label: 'Investidor Injetado / Budget Total',
-                            data: [globalCashflow.investorPaid, agg.totalBudgeted],
-                            backgroundColor: '#1e293b',
-                            borderRadius: 8,
-                            borderWidth: 0
-                        },
-                        {
-                            label: 'Banco Reembolsado / Banco Aprovado',
-                            data: [globalCashflow.bankReceived, agg.totalAuthorized],
-                            backgroundColor: '#2563eb',
-                            borderRadius: 8,
-                            borderWidth: 0
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                font: { family: 'Inter', size: 11, weight: '600' }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) { return fmtUsd(value); },
-                                font: { family: 'Inter', size: 10 }
-                            },
-                            grid: { color: '#f1f5f9' }
-                        },
-                        x: {
-                            ticks: { font: { family: 'Inter', size: 11, weight: '600' } },
-                            grid: { display: false }
-                        }
-                    }
-                }
-            });
+            // Populate Content dynamically
+            feedbackRationale.textContent = caseDatabase[currentIdx].rationale;
+            feedbackHealing.textContent = caseDatabase[currentIdx].healing;
+
+            // Change CTA of action button
+            const actionBtn = document.getElementById("btn-action");
+            if (currentIdx + 1 < caseDatabase.length) {
+                actionBtn.textContent = "Próximo Caso";
+            } else {
+                actionBtn.textContent = "Finalizar Desafio";
+            }
         }
 
-        function setDetailFilter(filter) {
-            detailFilter = filter;
-            document.getElementById('btn-filter-all').className = filter === 'all' 
-                ? "px-3 py-1.5 rounded-md bg-white text-slate-800 shadow-sm" 
-                : "px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-800 transition";
-            document.getElementById('btn-filter-pending').className = filter === 'pending' 
-                ? "px-3 py-1.5 rounded-md bg-white text-slate-800 shadow-sm" 
-                : "px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-800 transition";
-            renderDetailView();
+        // Finish Quiz screen setup
+        function finishQuiz() {
+            document.getElementById("screen-quiz").classList.add("hidden");
+            document.getElementById("screen-results").classList.remove("hidden");
+            document.getElementById("results-text").textContent = `Seu grupo identificou corretamente ${score} de 10 situações de erros de pensamento! Desafios concluídos com êxito.`;
         }
 
-        function onHouseChange() {
-            renderDetailView();
-        }
-
-        function renderDetailView() {
-            const houseSelect = document.getElementById('house-select');
-            const houseName = houseSelect.value;
-            if (!houseName || !initialPortfolio[houseName]) return;
-
-            const items = initialPortfolio[houseName];
-            let bSum = 0, auSum = 0, avSum = 0;
-            items.forEach(i => {
-                bSum += i.budgeted;
-                auSum += i.authorized;
-                avSum += i.available;
-            });
-
-            // Update cards
-            document.getElementById('detail-card-budgeted').innerText = fmtUsd(bSum);
-            document.getElementById('detail-card-authorized').innerText = fmtUsd(auSum);
-            document.getElementById('detail-card-available').innerText = fmtUsd(avSum);
-
-            // Update thermometer
-            const pct = bSum > 0 ? ((auSum / bSum) * 100).toFixed(2) : "0";
-            document.getElementById('detail-thermometer-pct').innerText = pct + "%";
-            document.getElementById('detail-thermometer-bar').style.width = pct + "%";
-
-            // List Title
-            document.getElementById('detail-list-title').innerText = "Itens da Casa: " + houseName;
-
-            // Load table body
-            const tbody = document.getElementById('detail-items-table-body');
-            tbody.innerHTML = '';
-
-            items.forEach(item => {
-                if (detailFilter === 'pending' && item.available <= 0) {
-                    return; // Skip non-pending items
-                }
-
-                const tr = document.createElement('tr');
-                // Highlight rows with open balance in mild yellow/amber
-                tr.className = item.available > 0 ? "bg-amber-50/20 hover:bg-amber-50/40" : "hover:bg-slate-50";
-                
-                tr.innerHTML = `
-                    <td class="py-3 px-6 text-xs text-slate-400 font-mono">${item.seq}</td>
-                    <td class="py-3 px-6 font-bold text-slate-900">${item.desc}</td>
-                    <td class="py-3 px-6 text-right font-medium">${fmtUsd(item.budgeted)}</td>
-                    <td class="py-3 px-6 text-right font-medium text-emerald-600">${fmtUsd(item.authorized)}</td>
-                    <td class="py-3 px-6 text-right font-bold ${item.available > 0 ? 'text-amber-600' : 'text-slate-400'}">${fmtUsd(item.available)}</td>
-                    <td class="py-3 px-6 text-center">
-                        <span class="px-2.5 py-1 text-xs font-bold rounded-lg ${item.pct >= 100 ? 'bg-emerald-100 text-emerald-800' : (item.pct > 0 ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-500')}">
-                            ${item.pct.toFixed(0)}%
-                        </span>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        // EXCEL SHEET DROPZONE PARSER IMPLEMENTATION
-        const dropZone = document.getElementById('drop-zone');
-        const fileInput = document.getElementById('excel-file-input');
-
-        dropZone.onclick = () => fileInput.click();
-
-        fileInput.onchange = (e) => {
-            const files = e.target.files;
-            if (files.length > 0) handleExcelFile(files[0]);
-        };
-
-        dropZone.ondragover = (e) => {
-            e.preventDefault();
-            dropZone.classList.add('border-emerald-500', 'bg-emerald-50/30');
-        };
-
-        dropZone.ondragleave = () => {
-            dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/30');
-        };
-
-        dropZone.ondrop = (e) => {
-            e.preventDefault();
-            dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/30');
-            const files = e.dataTransfer.files;
-            if (files.length > 0) handleExcelFile(files[0]);
-        };
-
-        function handleExcelFile(file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    
-                    // Grab first sheet
-                    const sheetName = workbook.SheetNames[0];
-                    const sheet = workbook.Sheets[sheetName];
-                    
-                    // Parse rows to JSON array
-                    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-                    
-                    if (rows.length < 3) {
-                        alert("Arquivo inválido ou sem dados suficientes.");
-                        return;
-                    }
-
-                    // Extract title name dynamically (usually found in A1)
-                    let extractedTitle = String(rows[0][0] || file.name.replace(".xlsx", "")).split(" ave")[0].trim();
-                    if (extractedTitle.toLowerCase().includes("sequence")) {
-                        extractedTitle = file.name.replace(".xlsx", "").split(" Budget")[0];
-                    }
-
-                    // Parse the columns
-                    const parsedItems = [];
-                    let parsingItems = false;
-                    
-                    for (let r = 0; r < rows.length; r++) {
-                        const row = rows[r];
-                        if (!row || row.length === 0) continue;
-                        
-                        // Detect header row to start reading actual items
-                        if (String(row[1]).toLowerCase().trim() === "description") {
-                            parsingItems = true;
-                            continue;
-                        }
-
-                        if (parsingItems) {
-                            const desc = String(row[1] || "").trim();
-                            if (!desc || desc === "" || desc.toLowerCase() === "total") {
-                                break; // Stop at Total line
-                            }
-
-                            parsedItems.push({
-                                seq: parseInt(row[0]) || (parsedItems.length + 1),
-                                desc: desc,
-                                budgeted: parseFloat(row[2]) || 0,
-                                authorized: parseFloat(row[3]) || 0,
-                                available: parseFloat(row[4]) || 0,
-                                pct: parseFloat(row[5]) || 0
-                            });
-                        }
-                    }
-
-                    if (parsedItems.length > 0) {
-                        // Merge parsed house into portfolio object
-                        initialPortfolio[extractedTitle] = parsedItems;
-                        
-                        // Re-trigger visual refresh
-                        initApp();
-                        
-                        // Select the uploaded house automatically and jump to detail view
-                        document.getElementById('house-select').value = extractedTitle;
-                        switchTab('details');
-                        onHouseChange();
-                        
-                        // Soft Notification
-                        console.log(`Sucesso: ${extractedTitle} carregada com ${parsedItems.length} linhas de budget.`);
-                    } else {
-                        alert("Não foi possível identificar as linhas de orçamento. Verifique se o formato coincide.");
-                    }
-
-                } catch(err) {
-                    console.error("Erro ao ler excel", err);
-                    alert("Falha ao abrir e decodificar planilha. Verifique o arquivo.");
-                }
-            };
-            reader.readAsArrayBuffer(file);
+        // Restart Quiz State
+        function restartQuiz() {
+            score = 0;
+            document.getElementById("score-counter").textContent = "Acertos: 0 / 10";
+            document.getElementById("screen-results").classList.add("hidden");
+            document.getElementById("screen-quiz").classList.remove("hidden");
+            loadCase(0);
         }
     </script>
 </body>
